@@ -1,0 +1,84 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vidya_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vidya
+      POSTGRES_PASSWORD: vidya_secure_password
+      POSTGRES_DB: vidya_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - vidya_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vidya -d vidya_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: vidya_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - vidya_redis_data:/data
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: vidya_qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - vidya_qdrant_data:/qdrant/storage
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vidya_backend
+    restart: unless-stopped
+    env_file:
+      - .env.example
+    environment:
+      PORT: "8000"
+      DATABASE_URL: postgresql+psycopg2://vidya:vidya_secure_password@postgres:5432/vidya_db
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      HF_LOCAL_FILES_ONLY: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      redis:
+        condition: service_started
+    volumes:
+      - vidya_uploads:/app/uploads
+      - vidya_bm25:/app/data/bm25_index
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: vidya_frontend
+    restart: unless-stopped
+    environment:
+      NUXT_PUBLIC_API_BASE: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  vidya_pg_data:
+  vidya_redis_data:
+  vidya_qdrant_data:
+  vidya_uploads:
+  vidya_bm25:

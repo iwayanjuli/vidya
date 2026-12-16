@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-white text-charcoal-800 antialiased selection:bg-forest-100 selection:text-forest-800;
+  }
+}
+
+@layer components {
+  .vidya-card {
+    @apply bg-white border border-gray-200/90 rounded-xl shadow-sm transition-colors duration-150;
+  }
+  .vidya-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-forest-700 text-white text-sm font-medium hover:bg-forest-800 focus:outline-none focus:ring-2 focus:ring-forest-500/40 disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  }
+  .vidya-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white border border-gray-200 text-charcoal-800 text-sm font-medium hover:bg-gray-50 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-forest-500/20 disabled:opacity-50 transition-colors;
+  }
+  .vidya-btn-gold {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-gold-500 text-white text-sm font-medium hover:bg-gold-600 focus:outline-none focus:ring-2 focus:ring-gold-400/40 disabled:opacity-50 transition-colors;
+  }
+  .vidya-input {
+    @apply w-full px-3.5 py-2.5 rounded-lg border border-gray-200 bg-white text-sm text-charcoal-900 placeholder-gray-400 focus:outline-none focus:border-forest-600 focus:ring-2 focus:ring-forest-500/15 transition;
+  }
+  .vidya-badge-parahyangan {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gold-50 text-gold-700 border border-gold-400/30;
+  }
+  .vidya-badge-pawongan {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-forest-50 text-forest-700 border border-forest-200;
+  }
+  .vidya-badge-palemahan {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-100 text-sage-600 border border-sage-200;
+  }
+}
+
+/* Subtle Balinese geometric hairline accent */
+.balinese-hairline {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #1B4332 0px,
+    #1B4332 12px,
+    #D4AF37 12px,
+    #D4AF37 16px,
+    transparent 16px,
+    transparent 24px
+  );
+  height: 2px;
+  opacity: 0.55;
+}
+
+/* Clean markdown prose styling inside AI Tutor & Learning pages */
+.vidya-prose h3 {
+  @apply text-sm font-semibold text-forest-800 uppercase tracking-wide mt-5 mb-2 pb-1 border-b border-gray-100;
+}
+.vidya-prose h3:first-child {
+  @apply mt-0;
+}
+.vidya-prose p {
+  @apply text-sm leading-relaxed text-charcoal-800 mb-3;
+}
+.vidya-prose ul, .vidya-prose ol {
+  @apply text-sm leading-relaxed text-charcoal-800 pl-5 mb-3 space-y-1.5;
+}
+.vidya-prose ul {
+  @apply list-disc;
+}
+.vidya-prose ol {
+  @apply list-decimal;
+}
+.vidya-prose strong {
+  @apply font-semibold text-charcoal-900;
+}
+.vidya-prose em {
+  @apply italic text-charcoal-700;
+}
