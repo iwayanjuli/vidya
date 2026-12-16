@@ -117,6 +117,7 @@ class HybridIndexEngine:
         self._embed_model_name: str = settings.EMBEDDING_MODEL_NAME
         self._embed_dim: Optional[int] = None
         self._qdrant: Optional[QdrantClient] = None
+        self._collection_ready: bool = False
         self._tokenizer = IndonesianSanskritTokenizer()
         self._bm25: Optional[bm25s.BM25] = None
         self._bm25_chunk_ids: List[str] = []
@@ -178,7 +179,7 @@ class HybridIndexEngine:
 
     def _ensure_collection(self) -> None:
         client = self._qdrant
-        if client is None:
+        if client is None or self._collection_ready:
             return
         embedder = self._get_embedder()
         dim_fn = getattr(
@@ -233,6 +234,27 @@ class HybridIndexEngine:
                     distance=qmodels.Distance.COSINE,
                 ),
             )
+
+        # Qdrant Cloud strict mode requires explicit KEYWORD payload indexes for filtered queries & deletes
+        if settings.QDRANT_URL:
+            for indexed_field in (
+                "document_id",
+                "pillar",
+                "primary_pillar",
+                "category",
+                "verification_status",
+                "source_type",
+            ):
+                try:
+                    client.create_payload_index(
+                        collection_name=settings.QDRANT_COLLECTION,
+                        field_name=indexed_field,
+                        field_schema=qmodels.PayloadSchemaType.KEYWORD,
+                    )
+                except Exception:
+                    pass
+
+        self._collection_ready = True
 
     def upsert_chunks_dense(self, chunks: List[DocumentChunk], doc: Document) -> None:
         if not chunks:
